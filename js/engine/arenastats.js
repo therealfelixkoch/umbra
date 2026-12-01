@@ -22,20 +22,17 @@ function summarize(list) {
   };
 }
 
-/** Gesamt, pro Monat (neueste zuerst) und pro Arc. */
+/** Gesamt und pro Monat (neueste zuerst). */
 export function arenaStats(sessions) {
   const arena = sessions.filter((s) => s.kind === 'arena');
   const byMonth = new Map();
-  const byArc = new Map();
   for (const s of arena) {
     const m = monthKey(s.day);
     byMonth.set(m, [...(byMonth.get(m) || []), s]);
-    if (s.arc?.n != null) byArc.set(s.arc.n, [...(byArc.get(s.arc.n) || []), s]);
   }
   return {
     total: summarize(arena),
     months: [...byMonth.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([k, l]) => ({ key: k, ...summarize(l) })),
-    arcs: [...byArc.entries()].sort((a, b) => b[0] - a[0]).map(([n, l]) => ({ n, ...summarize(l) })),
   };
 }
 
@@ -53,13 +50,4 @@ export function techCompare(checks) {
   const cur = keys.at(-1);
   const prev = keys.at(-2);
   return { current: cur ? { key: cur, ...checks[cur] } : null, previous: prev ? { key: prev, ...checks[prev] } : null };
-}
-
-/** Lore-Zeile nach Erfahrung in der Arena. */
-export function arenaLore(total) {
-  if (total.sessions >= 100) return 'Die Arena kennt deinen Namen. Und sie spricht ihn mit Respekt.';
-  if (total.sessions >= 40) return 'Die Arena kennt deinen Namen.';
-  if (total.sessions >= 12) return 'Die Matte erinnert sich an deine Schritte.';
-  if (total.sessions >= 1) return 'Ein neuer Schatten auf der Matte. Noch fremd, nicht mehr lange.';
-  return 'Die Arena wartet.';
 }

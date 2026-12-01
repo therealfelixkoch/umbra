@@ -1,5 +1,6 @@
 // Persistenz: ein Dokument in IndexedDB. Dazu Export/Import als JSON-Datei.
-import { defaultData, normalize } from './state.js';
+// Die Datenbank heißt weiter „umbra“: So bleiben die Daten aus der alten App beim Update erhalten.
+import { defaultData, normalize, SCHEMA_VERSION } from './state.js';
 
 const DB_NAME = 'umbra';
 const STORE = 'kv';
@@ -25,8 +26,15 @@ function tx(mode, fn) {
 
 export async function load() {
   const raw = await tx('readonly', (s) => s.get(KEY));
-  return raw ? normalize(raw) : defaultData();
+  if (!raw) return defaultData();
+  // Erster Start nach dem Umbau: das komplette alte UMBRA-Dokument einmal beiseitelegen (unter „Mehr“ exportierbar).
+  if ((raw.schemaVersion || 1) < SCHEMA_VERSION && !(await getLegacy())) await tx('readwrite', (s) => s.put(raw, LEGACY));
+  return normalize(raw);
 }
+
+const LEGACY = 'legacy-umbra';
+export const getLegacy = () => tx('readonly', (s) => s.get(LEGACY));
+export const dropLegacy = () => tx('readwrite', (s) => s.delete(LEGACY));
 
 let pending = Promise.resolve();
 export function save(data) {
@@ -35,27 +43,13 @@ export function save(data) {
   return pending;
 }
 
-// Fotos (Fußabdruck) nur lokal, getrennt vom Datendokument: nicht im JSON-Export
-export const putPhoto = (id, dataUrl) => tx('readwrite', (s) => s.put(dataUrl, `photo:${id}`));
-export const getPhoto = (id) => tx('readonly', (s) => s.get(`photo:${id}`));
-
-/** Bild verkleinern (längste Kante 720 px, JPEG), damit der Speicher klein bleibt. */
-export function shrinkImage(file, max = 720) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const cv = document.createElement('canvas');
-      cv.width = Math.round(img.width * k);
-      cv.height = Math.round(img.height * k);
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(url);
-      resolve(cv.toDataURL('image/jpeg', 0.78));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Bild konnte nicht gelesen werden.')); };
-    img.src = url;
-  });
+// Alte Fotos (Fußabdruck) aus der UMBRA-Zeit wegräumen. Einmalig, still.
+export function cleanupLegacy() {
+  return tx('readwrite', (s) => {
+    const req = s.getAllKeys();
+    req.onsuccess = () => req.result.filter((k) => String(k).startsWith('photo:')).forEach((k) => s.delete(k));
+    return req;
+  }).catch(() => {});
 }
 
 export async function requestPersist() {
@@ -68,12 +62,12 @@ export async function requestPersist() {
 }
 
 // true = gesichert, false = abgebrochen
-export async function exportFile(data, day, name = `umbra-backup-${day}.json`) {
+export async function exportFile(data, day, name = `cmbt-backup-${day}.json`) {
   const json = JSON.stringify(data, null, 2);
   const file = new File([json], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'UMBRA Backup' });
+      await navigator.share({ files: [file], title: 'CMBT Backup' });
       return true;
     } catch (e) {
       if (e.name === 'AbortError') return false;
@@ -89,6 +83,5 @@ export async function exportFile(data, day, name = `umbra-backup-${day}.json`) {
 }
 
 export async function readImportFile(file) {
-  const text = await file.text();
-  return normalize(JSON.parse(text));
+  return normalize(JSON.parse(await file.text()));
 }

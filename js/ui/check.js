@@ -3,10 +3,7 @@ import { sys, esc } from './kit.js';
 import { REGIONS, REGION, RETEST_DAYS } from '../data/mobility.js';
 import { levelToScore, latestTest, previousTest, priorities, selectStretches, averageScore } from '../engine/mobility.js';
 import { daysBetween, formatDay } from '../engine/dates.js';
-import { sessionXp } from '../engine/game.js';
-import { XP_CONFIG } from '../data/xp-config.js';
-import { getDef } from '../data/exercises.js';
-import { MISSIONS } from '../data/missions.js';
+import { FLOW, STRETCH, STRETCHES } from '../data/stretches.js';
 
 // ——— Skizzen ———
 const rad = (d) => (d * Math.PI) / 180;
@@ -101,12 +98,12 @@ export function historyList(tests) {
 
 function focusList(scores, today) {
   const n = Math.abs(daysBetween('2024-01-01', today));
-  const ids = [...MISSIONS.FLOW.base, ...MISSIONS.FLOW.pool, ...MISSIONS.FLOW.focusPool];
-  const pool = [...new Set(ids)].map(getDef).filter(Boolean);
+  const ids = new Set([...FLOW.base, ...FLOW.pool, ...FLOW.focusPool]);
+  const pool = STRETCHES.filter((s) => ids.has(s.id));
   const top = priorities(scores).slice(0, 3).map((p) => REGION[p.region].name);
   const focus = selectStretches(scores, pool, n);
   return `<p class="muted">Größte Hebel fürs Muay Thai: <b>${top.map(esc).join(', ')}</b>.</p>
-    <ul class="cues">${focus.map((id) => `<li>${esc(getDef(id).name)}</li>`).join('')}</ul>
+    <ul class="cues">${focus.map((id) => `<li>${esc(STRETCH[id].name)}</li>`).join('')}</ul>
     <p class="muted small">Diese drei stehen ab jetzt vorn in deinem täglichen FLOW und wechseln leicht von Tag zu Tag.</p>`;
 }
 
@@ -125,8 +122,8 @@ export default {
 
     if (st.step === -1) {
       const last = latestTest(tests);
-      return `<button class="btn ghost back" data-act="go" data-to="profil">← Profil</button>
-        ${sys('Mobility-Check', `<p>8 kurze Tests, etwa 10 Minuten. Pro Region tippst du an, wie weit du kommst. Daraus berechnet das System einen Score von 0 bis 100 und wählt drei Stretches für deinen täglichen FLOW, gewichtet nach Muay Thai.</p>
+      return `<button class="btn ghost back" data-act="go" data-to="flow">← FLOW</button>
+        ${sys('Mobility-Check', `<p>8 kurze Tests, etwa 10 Minuten. Pro Region tippst du an, wie weit du kommst. Daraus berechnet die App einen Score von 0 bis 100 und wählt drei Stretches für deinen täglichen FLOW, gewichtet nach Muay Thai.</p>
           <p class="muted">Aufwärmen ist nicht nötig, aber nichts erzwingen. Bei zwei Seiten zählt die schlechtere. Wiederholen alle ${RETEST_DAYS / 7} Wochen.</p>
           ${last ? `<p class="muted">Letzter Check: ${formatDay(last.day)} · Ø ${averageScore(last.scores)}</p>` : ''}
           <p class="muted small">Du brauchst: Box oder Bett, eine Wand, ein Maßband oder Lineal.</p>
@@ -164,17 +161,14 @@ export default {
       }
       const day = c.today();
       const scores = Object.fromEntries(Object.entries(levels).map(([k, v]) => [k, levelToScore(v)]));
-      const session = { id: `m${Date.now()}`, day, kind: 'check', missionId: 'CHECK' };
-      session.xp = sessionXp(session);
       c.ui.chk = { step: 'result', levels };
-      c.update((data) => ({ ...data, mobility: [...(data.mobility || []), { day, levels, scores }],
-        sessions: [...data.sessions, session] }));
+      c.update((data) => ({ ...data, mobility: [...(data.mobility || []), { day, levels, scores }] }));
       window.scrollTo(0, 0);
     },
     'chk-done': (c) => {
       c.ui.chk = null;
-      c.go('heute');
-      c.system('Mobility-Check verbucht.', `<div class="xp-gain num">+${XP_CONFIG.sources.check} XP</div><p class="muted">Dein FLOW ist jetzt auf dich zugeschnitten.</p>`);
+      c.go('flow');
+      c.toast('Mobility-Check gespeichert. Dein FLOW ist jetzt auf dich zugeschnitten.');
     },
     'chart-row': (c, d, el) => el.classList.toggle('open'),
   },

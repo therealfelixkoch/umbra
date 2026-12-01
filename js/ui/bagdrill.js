@@ -1,7 +1,7 @@
 // Runden am Sack (ARENA → Drills): Ansagen per Systemstimme (Englisch), Glocke zu Start und Ende.
 // Die Ansagen kommen aus der Engine (js/engine/bagdrill.js: bagSchedule → [{ t, text }]).
 // Die Datei wird dynamisch geladen: Fehlt sie noch, bleibt die App heil und der Drill sagt Bescheid.
-// Die Stimme ist die bestehende Systemstimme aus voice.js. ECHO spricht nie.
+// Die Stimme ist die bestehende Systemstimme aus voice.js.
 import { esc } from './kit.js';
 import { ringBell, keepAwake } from './sound.js';
 import { speak, stopSpeaking, canSpeak, voiceName } from './voice.js';
@@ -119,7 +119,7 @@ export function bagView(c) {
       <div class="seg small">${[['order', 'In Order'], ['mixed', 'Mixed']].map(([m, l]) => `<button class="${cfg.cats[k] === m ? 'on' : ''}" data-act="bag-mode" data-k="${k}" data-v="${m}">${l}</button>`).join('')}</div></div>`).join('');
     return `<section class="card">
         <div class="label">Runden am Sack</div>
-        <p class="muted small">Das System sagt Kombis an, du schlägst sie sofort. Kicks: nur die Zahl. Knee: Zahl und „Knee“. Hands: Zahl und „Hands“. Dazu kommen Zusatz-Kombis.</p>
+        <p class="muted small">Die App sagt Kombis an, du schlägst sie sofort. Kicks: nur die Zahl. Knee: Zahl und „Knee“. Hands: Zahl und „Hands“. Dazu kommen Zusatz-Kombis.</p>
         <div class="muted small">Kategorien</div>
         <div class="chips">${CATS.map(([k, l]) => chip('bag-cat', k, l, !!cfg.cats[k])).join('')}</div>
         ${modes ? `<div class="bag-modes">${modes}</div>` : '<p class="muted small">Mindestens eine Kategorie wählen.</p>'}

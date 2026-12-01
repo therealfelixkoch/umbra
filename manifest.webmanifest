@@ -1,7 +1,7 @@
 {
-  "name": "UMBRA",
-  "short_name": "UMBRA",
-  "description": "Persönliches Training. Werde unzerbrechlich.",
+  "name": "CMBT",
+  "short_name": "CMBT",
+  "description": "Muay Thai loggen, Timer, Drills und täglicher FLOW.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

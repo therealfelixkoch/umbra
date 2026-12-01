@@ -90,7 +90,7 @@ export function footworkView(c) {
     const chip = (act, v, label, on) => `<button class="chip${on ? ' on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
     return `<section class="card">
         <div class="label">Footwork-Drill</div>
-        <p class="muted small">Das System ruft zufällig <b>Right, Left, Forward, Back, Switch</b>. Du reagierst sofort mit dem Schritt, ohne vorauszudenken. Kein festes Muster, unregelmäßiger Takt.</p>
+        <p class="muted small">Die App ruft zufällig <b>Right, Left, Forward, Back, Switch</b>. Du reagierst sofort mit dem Schritt, ohne vorauszudenken. Kein festes Muster, unregelmäßiger Takt.</p>
         <div class="muted small">Dauer pro Runde</div>
         <div class="chips">${DURATIONS.map(([v, l]) => chip('fw-dur', v, l, cfg.duration === v)).join('')}</div>
         <div class="muted small">Tempo</div>

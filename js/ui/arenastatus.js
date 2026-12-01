@@ -1,8 +1,7 @@
 // ARENA-Status: Zahlen, Inhalte, Technik-Radar (aktueller vs. vorheriger Check) und der monatliche Technik-Check.
 import { sys, esc } from './kit.js';
-import { arenaStats, techCheckDue, techCompare, arenaLore, TECH_SKILLS, ARENA_CONTENT } from '../engine/arenastats.js';
+import { arenaStats, techCheckDue, techCompare, TECH_SKILLS, ARENA_CONTENT } from '../engine/arenastats.js';
 import { monthKey } from '../engine/dates.js';
-import { ARCS } from '../data/arcs.js';
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const monthName = (key) => `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
@@ -48,7 +47,7 @@ export function arenaStatusView(c) {
   const { current, previous } = techCompare(checks);
   const t = st.total;
   const maxC = Math.max(1, ...Object.values(t.content));
-  let out = `<p class="lore center">${esc(arenaLore(t))}</p>`;
+  let out = '';
   if (c.ui.tcOpen) return out + checkForm(c);
   if (due) out += `<section class="card quest"><div class="quest-head"><div><div class="label">Technik-Check</div><b>${monthName(monthKey(c.today()))}</b><small>9 Taps, eine Minute</small></div>
     <button class="btn primary small" data-act="tc-open">Starten</button></div></section>`;
@@ -68,10 +67,6 @@ export function arenaStatusView(c) {
   if (st.months.length) {
     out += `<section class="card"><div class="label">Pro Monat</div>${st.months.slice(0, 6).map((m) =>
       `<div class="done-row"><span>${monthName(m.key)}</span><span class="num">${m.sessions} · ${h(m.hours)} h${m.sparRounds ? ` · ${m.sparRounds} Spar.` : ''}</span></div>`).join('')}</section>`;
-  }
-  if (st.arcs.length) {
-    out += `<section class="card"><div class="label">Pro Arc</div>${st.arcs.map((a) =>
-      `<div class="done-row"><span>Arc ${a.n + 1} · ${esc(ARCS[a.n % ARCS.length].name)}</span><span class="num">${a.sessions} · ${h(a.hours)} h${a.sparRounds ? ` · ${a.sparRounds} Spar.` : ''}</span></div>`).join('')}</section>`;
   }
   return out;
 }

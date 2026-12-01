@@ -2,26 +2,16 @@
 // Entscheidung: Deine Musik (Spotify) läuft immer weiter. Darum nur Web Audio mit audioSession = "ambient"
 // (iOS 17+): Signaltöne mischen sich unter die Musik und pausieren sie nie. Kein HTML-Audio-Element, denn
 // <audio> übernimmt auf iOS den Audio-Fokus und stoppt Spotify. Folge: Bei Lautlos-Schalter kein Ton,
-// darum gibt es zu jedem Signal ein großes visuelles Signal. Vibration gibt es auf dem iPhone nicht.
-// Ausnahme TEMPER: Dort läuft die Sitzung als „playback“ (Musik pausiert, Töne auch bei Lautlos-Schalter).
+// darum gibt es zu jedem Signal ein großes visuelles Signal. Alle Töne werden erzeugt, keine Dateien: offline.
 let audio = null;
 let soundOn = true;
-let session = 'ambient';
+const session = 'ambient';
 
 function applySession() {
   try {
     if (navigator.audioSession && navigator.audioSession.type !== session) navigator.audioSession.type = session;
   } catch { /* nicht unterstützt */ }
 }
-
-/** Audio-Modus: 'ambient' (mischt sich unter Musik, Standard) oder 'playback' (TEMPER). */
-export function setAudioMode(mode) {
-  session = mode === 'playback' ? 'playback' : 'ambient';
-  applySession();
-}
-
-/** Web-Audio-Kontext für eigene Klänge (TEMPER). Null, solange noch kein Tap war. */
-export const audioCtx = () => (audio && audio.state === 'running' ? audio : null);
 
 export function setSound(on) {
   soundOn = on;
@@ -66,20 +56,6 @@ export function pulse(strong = false) {
   b.classList.add('signal-pulse');
   if (strong) b.classList.add('signal-strong');
   setTimeout(() => b.classList.remove('signal-pulse', 'signal-strong'), strong ? 2600 : 1600);
-}
-
-let hapticEl = null;
-/** Kurzer Haptik-Impuls. iOS kennt kein vibrate(), gibt aber beim Umschalten eines Systemschalters (input switch) ein Klick-Feedback. */
-export function haptic() {
-  if (typeof navigator.vibrate === 'function') { navigator.vibrate(12); return; }
-  if (!hapticEl) {
-    hapticEl = document.createElement('label');
-    hapticEl.setAttribute('aria-hidden', 'true');
-    hapticEl.style.cssText = 'position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';
-    hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">';
-    document.body.append(hapticEl);
-  }
-  hapticEl.click();
 }
 
 /** Audio-Kontext wecken (nach Hintergrund, Anruf, Sperre) und danach abspielen, statt den Ton zu verwerfen. */
@@ -239,3 +215,32 @@ export async function keepAwake(on) {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && wantLock) keepAwake(true);
 });
+
+// FLOW-Töne: weich, damit sie in der Dehnung nicht erschrecken.
+// bell = los (neue Position), next = Doppelton (Position zu Ende), hold = Klick (3, 2, 1).
+function soft(freq, at, dur, vol, attack, partials = [[1, 1]]) {
+  const t = audio.currentTime + at;
+  const dest = out(1.6);
+  for (const [ratio, amp] of partials) {
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq * ratio;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol * amp, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (ratio > 1 ? 0.7 : 1));
+    o.connect(g).connect(dest);
+    o.start(t);
+    o.stop(t + dur + 0.1);
+  }
+}
+
+export function flowTone(kind) {
+  if (!soundOn) return;
+  whenRunning(() => {
+    if (kind === 'bell') soft(293.7, 0, 3, 0.35, 0.01, [[1, 1], [2.76, 0.35], [5.4, 0.12], [0.5, 0.3]]);
+    if (kind === 'next') { soft(392, 0, 1.2, 0.22, 0.03); soft(523.3, 0.25, 1.4, 0.22, 0.03); }
+    if (kind === 'hold') soft(880, 0, 0.12, 0.15, 0.005);
+  });
+  if (kind !== 'hold') pulse(false);
+}

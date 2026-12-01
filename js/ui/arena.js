@@ -1,16 +1,14 @@
-// ARENA: Muay Thai loggen (Gefühl 1–10, Dauer in h) und ein eigenständiger Rundentimer mit Gong.
+// ARENA: Muay Thai loggen (Gefühl 1–10, Dauer in h), BMT-Wochen, Rundentimer/HIIT, Drills und Status.
 import { esc, stepper } from './kit.js';
-import { logArena, HARD_RPE, ROUND_TYPES } from '../engine/plan.js';
+import { logArena, HARD_RPE, ROUND_TYPES } from '../engine/arena.js';
 import { addDays, formatDay } from '../engine/dates.js';
 import { startTimer, advanceTo, totalMinutes, WARN_SEC } from '../engine/roundtimer.js';
 import { ringBell, clack, beep, keepAwake } from './sound.js';
 import { footworkView, footworkActions, isRunning as footworkRunning } from './footwork.js';
 import { bagView, bagActions, isRunning as bagRunning } from './bagdrill.js';
-import { condPicker, condActions } from './cond.js';
 import { bmtView, bmtActions, bmtInput } from './bmt.js';
 import { BMT_NAME } from '../engine/bmt.js';
 import { ARENA_CONTENT } from '../engine/arenastats.js';
-import { painPrompt } from './wrist.js';
 import { arenaStatusView, arenaStatusActions, arenaStatusInput } from './arenastatus.js';
 
 const RPE_LABEL = { 1: 'sehr locker', 3: 'locker', 5: 'mittel', 7: 'hart', 9: 'sehr hart', 10: 'maximal' };
@@ -84,12 +82,12 @@ function stopTicker() {
   keepAwake(false);
 }
 
-// Drills: Footwork (unverändert), Runden am Sack und Conditioning (startet als Session im Training). Läuft ein Drill, steht seine Ansicht vorn.
+// Drills: Footwork und Runden am Sack. Läuft ein Drill, steht seine Ansicht vorn.
 function drillsView(c) {
   const sub = footworkRunning() ? 'footwork' : bagRunning() ? 'bag' : (c.ui.dtab || 'footwork');
-  const tabs = [['footwork', 'Footwork', footworkRunning()], ['bag', 'Sack', bagRunning()], ['cond', 'Conditioning', false]];
+  const tabs = [['footwork', 'Footwork', footworkRunning()], ['bag', 'Sack', bagRunning()]];
   const seg = `<div class="seg sub">${tabs.map(([k, l, run]) => `<button class="${sub === k ? 'on' : ''}" data-act="dtab" data-v="${k}">${l}${run ? ' ●' : ''}</button>`).join('')}</div>`;
-  return `${seg}${sub === 'bag' ? bagView(c) : sub === 'cond' ? condPicker(c) : footworkView(c)}`;
+  return `${seg}${sub === 'bag' ? bagView(c) : footworkView(c)}`;
 }
 
 function timerView() {
@@ -180,7 +178,7 @@ const screen = {
         ${f.bmt ? `<div class="bmt-link"><span>${BMT_NAME} · Woche ${f.bmt.week}</span><button class="x" data-act="a-unlink" aria-label="Verknüpfung lösen">×</button></div>` : ''}
         <div class="label">Intensität (Gefühl)</div>
         <div class="rpe-grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(rpeBtn).join('')}</div>
-        <p class="muted small">${f.rpe ? `${f.rpe} · ${RPE_LABEL[f.rpe] || RPE_LABEL[f.rpe - 1]}${f.rpe >= HARD_RPE ? ' · zählt als harte Einheit' : ''}` : `1 = locker Technik … 10 = Vollgas. Ab ${HARD_RPE} plant die App wie nach Sparring.`}</p>
+        <p class="muted small">${f.rpe ? `${f.rpe} · ${RPE_LABEL[f.rpe] || RPE_LABEL[f.rpe - 1]}${f.rpe >= HARD_RPE ? ' · harte Einheit' : ''}` : '1 = locker Technik … 10 = Vollgas'}</p>
         <div class="label">Dauer gesamt</div>
         <div class="field"><span class="muted">Zeit der Einheit</span>${stepper('a-dur', hours(f.minutes), '')}</div>
         <div class="label">Inhalte <small class="muted">optional</small></div>
@@ -211,7 +209,6 @@ const screen = {
   actions: {
     ...footworkActions,
     ...bagActions,
-    ...condActions,
     dtab: (c, d) => c.setUi({ dtab: d.v }),
     ...bmtActions,
     ...arenaStatusActions,
@@ -251,8 +248,8 @@ const screen = {
     'a-save': (c) => {
       const f = c.ui.arena;
       const day = f.when === 'yesterday' ? addDays(c.today(), -1) : c.today();
-      save(c, day, f);
       c.ui.arena = { minutes: 60, when: 'today' };
+      save(c, day, f);
     },
     'a-unlink': (c) => { c.ui.arena.bmt = null; c.render(); },
     'a-del': (c, d) => c.update((data) => ({ ...data, sessions: data.sessions.filter((s) => s.id !== d.id) })),
@@ -315,13 +312,6 @@ const screen = {
 export default screen;
 
 function save(c, day, { rpe, minutes, bmt = null, content, sparRounds, focus, blocks }) {
-  let xp = 0;
-  let session = null;
-  c.update((data) => {
-    const r = logArena(data, { day, rpe, minutes, bmt, content, sparRounds: (content || []).includes('Sparring') ? sparRounds : null, focus, blocks });
-    xp = r.session.xp;
-    session = r.session;
-    return r.data;
-  });
-  c.system('ARENA verbucht.', `<div class="xp-gain num">+${xp} XP</div><p class="muted">Intensität ${rpe} · ${hours(minutes)}${rpe >= HARD_RPE ? ' · Morgen plant das System entsprechend.' : ''}</p>${painPrompt(c, session)}`);
+  c.update((data) => logArena(data, { day, rpe, minutes, bmt, content, sparRounds: (content || []).includes('Sparring') ? sparRounds : null, focus, blocks }).data);
+  c.toast(`ARENA eingetragen · Intensität ${rpe} · ${hours(minutes)}`);
 }
