@@ -1,7 +1,7 @@
-// CMBT – App-Rahmen: Laden, Speichern, Routing, Event-Delegation, Modals, Hinweise.
+// BANG – App-Rahmen: Laden, Speichern, Routing, Event-Delegation, Modals, Hinweise.
 import * as store from './store.js';
 import { toDay } from './engine/dates.js';
-import { ICONS, sys, esc } from './ui/kit.js';
+import { ICONS, sys, esc, setUserLogo } from './ui/kit.js';
 import { unlockAudio, setSound } from './ui/sound.js';
 import { APP_VERSION } from './version.js';
 import { SCHEMA_VERSION } from './state.js';
@@ -11,7 +11,7 @@ import check from './ui/check.js';
 import more from './ui/more.js';
 
 const SCREENS = { arena, flow, mehr: more, check };
-const TABS = [['arena', 'Arena'], ['flow', 'Flow'], ['mehr', 'Mehr']];
+const TABS = [['arena', 'Strike'], ['flow', 'Flow'], ['mehr', 'Mehr']];
 
 const app = {
   data: null,
@@ -33,6 +33,7 @@ export const ctx = {
     if (next) app.data = next;
     store.save(app.data);
     setSound(app.data.settings.sound !== false);
+    applyTheme(app.data.settings.theme);
     render();
   },
   setUi(patch) {
@@ -73,13 +74,24 @@ export async function repairApp() {
   } catch { /* nicht verfügbar */ }
   location.replace(location.pathname + location.hash);
 }
-window.__cmbtRepair = repairApp;
+window.__bangRepair = repairApp;
 
 // Passen JavaScript- und CSS-Stand nach einem Update nicht zusammen (gemischter Cache), einmal selbst reparieren.
 function versionMismatch() {
   const css = getComputedStyle(document.documentElement).getPropertyValue('--app-version').trim().replace(/["']/g, '');
   return css !== APP_VERSION;
 }
+
+// Hell/Dunkel: 'auto' folgt dem iPhone, sonst fest. Statusleisten-Farbe zieht mit.
+const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+export function applyTheme(theme = 'auto') {
+  const el = document.documentElement;
+  if (theme === 'light' || theme === 'dark') el.dataset.theme = theme;
+  else delete el.dataset.theme;
+  const dark = theme === 'dark' || (theme !== 'light' && darkQuery?.matches !== false);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b0b0b' : '#f4f1ec');
+}
+darkQuery?.addEventListener?.('change', () => applyTheme(app.data?.settings.theme));
 
 function parseHash() {
   const route = location.hash.replace(/^#/, '').split('/')[0];
@@ -152,7 +164,7 @@ async function boot() {
   const dev = location.hostname === 'localhost' && !location.search.includes('sw');
   if (!dev && versionMismatch()) {
     let tried = false;
-    try { tried = sessionStorage.getItem('cmbt-repair') === APP_VERSION; sessionStorage.setItem('cmbt-repair', APP_VERSION); } catch { /* privat */ }
+    try { tried = sessionStorage.getItem('bang-repair') === APP_VERSION; sessionStorage.setItem('bang-repair', APP_VERSION); } catch { /* privat */ }
     if (!tried) { repairApp(); return; }
   }
   let raw = null;
@@ -164,6 +176,8 @@ async function boot() {
   }
   app.data = raw;
   setSound(app.data.settings.sound !== false);
+  applyTheme(app.data.settings.theme);
+  setUserLogo(await store.getLogo());
   render();
   // Erster Start nach dem Umbau: neuen Stand gleich speichern, alte Fotos wegräumen.
   if (app.data.schemaVersion === SCHEMA_VERSION) store.save(app.data).then(store.cleanupLegacy);

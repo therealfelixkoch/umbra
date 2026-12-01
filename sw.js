@@ -1,23 +1,22 @@
 // Service Worker – erzeugt von tools/build_sw.py, nicht von Hand ändern.
-// Alle App-Dateien liegen vorab im Cache: CMBT läuft danach komplett ohne Internet.
+// Alle App-Dateien liegen vorab im Cache: BANG läuft danach komplett ohne Internet.
 // Jede Datei steht mit Inhalts-Hash in der Liste und liegt im Cache unter "pfad?h=<hash>".
 // Beim Update wird nur geholt, was sich geändert hat – Unverändertes wird aus dem alten Cache übernommen.
 // Geladen wird gedrosselt, bei 429/5xx mit Wartezeit erneut (GitHub Pages sperrt sonst kurz die IP).
 // Dateien werden gegen ihren Hash geprüft: Passt ein Stand auf dem Server nicht, bricht die Installation ab
 // und die bisherige Version läuft weiter, statt alte und neue Dateien zu mischen.
-const VERSION = 'v48';
+const VERSION = 'v49';
 const ASSETS = [
-  ['./', '845c2bfc86'],
-  ['./css/app.css', '852036494a'],
+  ['./', '269d338b24'],
+  ['./css/app.css', '3a7bd0e351'],
   ['./fonts/oxanium.woff2', 'd2992b4edf'],
-  ['./icons/apple-touch-icon.png', '70e8120199'],
-  ['./icons/favicon-64.png', '8dfed88676'],
-  ['./icons/icon-192.png', '2809473315'],
-  ['./icons/icon-512-maskable.png', '8ad13e111b'],
-  ['./icons/icon-512.png', 'bac882737b'],
-  ['./icons/logo.png', '99012d8d2e'],
-  ['./index.html', '845c2bfc86'],
-  ['./js/app.js', '97be5436b3'],
+  ['./icons/apple-touch-icon.png', '36b76a9268'],
+  ['./icons/favicon-64.png', '86e747f21b'],
+  ['./icons/icon-192.png', 'ebb62f920f'],
+  ['./icons/icon-512-maskable.png', '06f28b7b0f'],
+  ['./icons/icon-512.png', 'aab82067b6'],
+  ['./index.html', '269d338b24'],
+  ['./js/app.js', '1c354d8ee3'],
   ['./js/data/mobility.js', 'cf431a5bb4'],
   ['./js/data/stretches.js', 'd717c8ec10'],
   ['./js/engine/arena.js', 'db1f917e0e'],
@@ -29,21 +28,21 @@ const ASSETS = [
   ['./js/engine/footwork.js', '124537e924'],
   ['./js/engine/mobility.js', 'f15c7dbf37'],
   ['./js/engine/roundtimer.js', '4a76a04248'],
-  ['./js/state.js', '651d384ce8'],
-  ['./js/store.js', '4ab08cab41'],
-  ['./js/ui/arena.js', '7b9aca5370'],
+  ['./js/state.js', 'cdd37dce2b'],
+  ['./js/store.js', 'c4d4234f34'],
+  ['./js/ui/arena.js', '37ee03d38d'],
   ['./js/ui/arenastatus.js', 'cefcfa76be'],
-  ['./js/ui/bagdrill.js', '42204b77fc'],
-  ['./js/ui/bmt.js', '057815f07f'],
+  ['./js/ui/bagdrill.js', 'f95a3b1c67'],
+  ['./js/ui/bmt.js', 'c74648b0f8'],
   ['./js/ui/check.js', '2ee6e5783f'],
-  ['./js/ui/flow.js', '23613f2414'],
-  ['./js/ui/footwork.js', '9aab921ac8'],
-  ['./js/ui/kit.js', 'efb9b6f40e'],
-  ['./js/ui/more.js', 'b3e72b264d'],
+  ['./js/ui/flow.js', 'fd1537c770'],
+  ['./js/ui/footwork.js', 'd9ddd3af95'],
+  ['./js/ui/kit.js', '37426bd078'],
+  ['./js/ui/more.js', 'd88d84f073'],
   ['./js/ui/sound.js', '61ba423365'],
   ['./js/ui/voice.js', '16e6fe1d34'],
-  ['./js/version.js', '37cdc04039'],
-  ['./manifest.webmanifest', '7ab01ad5bf'],
+  ['./js/version.js', 'b6cf5353b2'],
+  ['./manifest.webmanifest', '1367091aaa'],
 ];
 const PARALLEL = 3;
 const key = (url, h) => `${url}?h=${h}`;

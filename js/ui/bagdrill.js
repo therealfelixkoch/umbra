@@ -137,7 +137,7 @@ export function bagView(c) {
   if (bd.phase === 'done') {
     return `<section class="rt done"><small>Runden am Sack</small><b class="rt-phase">Drill beendet</b>
         <p class="muted">${bd.cfg.rounds} × ${fmt(bd.cfg.duration * 1000)} · ${bd.total} Ansagen</p></section>
-      <button class="btn primary wide big" data-act="bag-log">Als ARENA eintragen</button>
+      <button class="btn primary wide big" data-act="bag-log">Als STRIKE eintragen</button>
       <button class="btn ghost wide" data-act="bag-close">Schließen</button>`;
   }
   const label = bd.phase === 'prep' ? 'Bereit' : bd.phase === 'rest' ? 'Pause' : `Runde ${bd.round}`;

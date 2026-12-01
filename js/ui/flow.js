@@ -1,6 +1,6 @@
 // FLOW: tägliche Mobility, geführt mit Uhr und Tönen. Dazu der Mobility-Check und sein Verlauf.
 // Ablauf je Position: 10 s Umpositionieren (Doppelton, Klicks 3-2-1) → Glocke → 30 s halten und bewegen.
-import { sys, esc } from './kit.js';
+import { sys, esc, brandHead } from './kit.js';
 import { FLOW } from '../data/stretches.js';
 import { flowItems, flowSequence, flowMinutes, stretchOf, flowStreak } from '../engine/flow.js';
 import { latestTest, isDue, averageScore } from '../engine/mobility.js';
@@ -126,7 +126,7 @@ function overview(c) {
     const d = stretchOf(it.id);
     return `<li><span>${esc(d.name)}${it.focus ? ' <b class="focus">Fokus</b>' : ''}</span><span>${FLOW.work} s${d.perSide ? ' · Seiten' : ''}</span></li>`;
   }).join('')}</ol>`;
-  let out = `<h1 class="h">FLOW</h1>
+  let out = `${brandHead('FLOW', 'Dein Mobility-Flow')}
     <section class="card">
       <div class="label">Heute${doneToday ? ' · erledigt ✓' : ''}</div>
       <p class="t-target">${items.length} Positionen à ${FLOW.work} s, ${FLOW.rounds} Runden · ca. ${flowMinutes(items.length)} min</p>

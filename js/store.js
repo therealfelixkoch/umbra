@@ -36,6 +36,12 @@ const LEGACY = 'legacy-umbra';
 export const getLegacy = () => tx('readonly', (s) => s.get(LEGACY));
 export const dropLegacy = () => tx('readwrite', (s) => s.delete(LEGACY));
 
+// Eigenes Logo (Bild als Data-URL). Liegt getrennt von den Trainingsdaten und ist nicht Teil der Sicherung.
+const LOGO = 'brand-logo';
+export const getLogo = () => tx('readonly', (s) => s.get(LOGO)).catch(() => null);
+export const setLogo = (url) => tx('readwrite', (s) => s.put(url, LOGO));
+export const dropLogo = () => tx('readwrite', (s) => s.delete(LOGO));
+
 let pending = Promise.resolve();
 export function save(data) {
   // Schreibvorgänge nacheinander, damit nichts überholt wird.
@@ -62,12 +68,12 @@ export async function requestPersist() {
 }
 
 // true = gesichert, false = abgebrochen
-export async function exportFile(data, day, name = `cmbt-backup-${day}.json`) {
+export async function exportFile(data, day, name = `bang-backup-${day}.json`) {
   const json = JSON.stringify(data, null, 2);
   const file = new File([json], name, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'CMBT Backup' });
+      await navigator.share({ files: [file], title: 'BANG Backup' });
       return true;
     } catch (e) {
       if (e.name === 'AbortError') return false;

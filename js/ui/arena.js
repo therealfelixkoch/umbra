@@ -1,5 +1,5 @@
 // ARENA: Muay Thai loggen (Gefühl 1–10, Dauer in h), BMT-Wochen, Rundentimer/HIIT, Drills und Status.
-import { esc, stepper } from './kit.js';
+import { esc, stepper, brandHead } from './kit.js';
 import { logArena, HARD_RPE, ROUND_TYPES } from '../engine/arena.js';
 import { addDays, formatDay } from '../engine/dates.js';
 import { startTimer, advanceTo, totalMinutes, WARN_SEC } from '../engine/roundtimer.js';
@@ -98,7 +98,7 @@ function timerView() {
       <button class="btn primary wide big" data-act="rt-close">Schließen</button>`;
   }
   if (st.phase === 'done') {
-    return `<section class="rt done"><small>ARENA-Timer</small><b class="rt-phase">Fertig</b>
+    return `<section class="rt done"><small>STRIKE-Timer</small><b class="rt-phase">Fertig</b>
       <p class="muted">${st.round} ${st.round === 1 ? 'Runde' : 'Runden'} à ${fmt(cfg.work * 1000)}</p></section>
       <button class="btn primary wide big" data-act="rt-log">Einheit eintragen</button>
       <button class="btn ghost wide" data-act="rt-close">Ohne Eintrag schließen</button>`;
@@ -165,15 +165,15 @@ const screen = {
     ctxRef = c;
     const tab = c.ui.atab || (timer ? 'timer' : 'log');
     const seg = `<div class="seg"><button class="${tab === 'log' ? 'on' : ''}" data-act="atab" data-v="log">Eintragen</button><button class="${tab === 'bmt' ? 'on' : ''}" data-act="atab" data-v="bmt">BMT</button><button class="${tab === 'timer' ? 'on' : ''}" data-act="atab" data-v="timer">Timer${timer && timer.st.phase !== 'done' ? ' ●' : ''}</button><button class="${tab === 'footwork' ? 'on' : ''}" data-act="atab" data-v="footwork">Drills${footworkRunning() || bagRunning() ? ' ●' : ''}</button><button class="${tab === 'status' ? 'on' : ''}" data-act="atab" data-v="status">Status</button></div>`;
-    if (tab === 'timer') return `<h1 class="h">ARENA</h1>${seg}${timer ? timerView() : setupView(c)}`;
-    if (tab === 'footwork') return `<h1 class="h">ARENA</h1>${seg}${drillsView(c)}`;
-    if (tab === 'bmt') return `<h1 class="h">ARENA</h1>${seg}${bmtView(c)}`;
-    if (tab === 'status') return `<h1 class="h">ARENA</h1>${seg}${arenaStatusView(c)}`;
+    if (tab === 'timer') return `${brandHead('STRIKE')}${seg}${timer ? timerView() : setupView(c)}`;
+    if (tab === 'footwork') return `${brandHead('STRIKE')}${seg}${drillsView(c)}`;
+    if (tab === 'bmt') return `${brandHead('STRIKE')}${seg}${bmtView(c)}`;
+    if (tab === 'status') return `${brandHead('STRIKE')}${seg}${arenaStatusView(c)}`;
 
     const f = c.ui.arena || (c.ui.arena = { minutes: 60, when: 'today' });
     const recent = c.data.sessions.filter((s) => s.kind === 'arena').slice(-8).reverse();
     const rpeBtn = (n) => `<button class="rpe${f.rpe === n ? ' on' : ''}${n >= HARD_RPE ? ' hard' : ''}" data-act="a-rpe" data-v="${n}">${n}</button>`;
-    return `<h1 class="h">ARENA</h1>${seg}
+    return `${brandHead('STRIKE')}${seg}
       <section class="card">
         ${f.bmt ? `<div class="bmt-link"><span>${BMT_NAME} · Woche ${f.bmt.week}</span><button class="x" data-act="a-unlink" aria-label="Verknüpfung lösen">×</button></div>` : ''}
         <div class="label">Intensität (Gefühl)</div>
@@ -196,7 +196,7 @@ const screen = {
         <div class="label">Wann</div>
         <div class="chips"><button class="chip${f.when === 'today' ? ' on' : ''}" data-act="a-when" data-v="today">Heute</button><button class="chip${f.when === 'yesterday' ? ' on' : ''}" data-act="a-when" data-v="yesterday">Gestern</button></div>
       </section>
-      <button class="btn primary wide big" data-act="a-save" ${f.rpe ? '' : 'disabled'}>ARENA eintragen</button>
+      <button class="btn primary wide big" data-act="a-save" ${f.rpe ? '' : 'disabled'}>STRIKE eintragen</button>
       ${recent.length ? `<section class="card"><div class="label">Zuletzt</div>${recent.map((s) =>
         `<div class="done-row"><span>${formatDay(s.day)}${s.bmt ? ` · BMT W${s.bmt.week}` : ''} · ${s.rpe ? `Intensität ${s.rpe}` : s.intensity === 'hard' ? 'Sparring' : 'Technik'} · ${hours(s.minutes)}${s.blocks ? `<br><small class="muted">${s.blocks.map((b) => `${b.rounds} × ${String(b.min).replace('.', ',')} min ${esc(b.type)}${b.note ? ` (${esc(b.note)})` : ''}`).join(' · ')}</small>` : ''}</span><button class="x" data-act="a-del" data-id="${esc(s.id)}" aria-label="Löschen">×</button></div>`).join('')}</section>` : ''}`;
   },
@@ -313,5 +313,5 @@ export default screen;
 
 function save(c, day, { rpe, minutes, bmt = null, content, sparRounds, focus, blocks }) {
   c.update((data) => logArena(data, { day, rpe, minutes, bmt, content, sparRounds: (content || []).includes('Sparring') ? sparRounds : null, focus, blocks }).data);
-  c.toast(`ARENA eingetragen · Intensität ${rpe} · ${hours(minutes)}`);
+  c.toast(`STRIKE eingetragen · Intensität ${rpe} · ${hours(minutes)}`);
 }

@@ -10,6 +10,7 @@ export function defaultData() {
     createdAt: new Date().toISOString(),
     settings: {
       sound: true,
+      theme: 'auto', // 'auto' | 'light' | 'dark'
       roundTimer: null, // { work, rest, rounds }
       hiitTimer: null, // { work, rest, rounds }
       footwork: null,
@@ -23,7 +24,7 @@ export function defaultData() {
   };
 }
 
-const KEEP_SETTINGS = ['sound', 'roundTimer', 'hiitTimer', 'footwork', 'bagdrill', 'lastBackupAt'];
+const KEEP_SETTINGS = ['sound', 'theme', 'roundTimer', 'hiitTimer', 'footwork', 'bagdrill', 'lastBackupAt'];
 const ARENA_FIELDS = ['id', 'day', 'kind', 'rpe', 'intensity', 'minutes', 'bmt', 'content', 'sparRounds', 'focus', 'blocks'];
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj?.[k] !== undefined).map((k) => [k, obj[k]]));

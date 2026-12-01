@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt sw.js: alle App-Dateien als Precache, damit CMBT komplett offline läuft.
+"""Erzeugt sw.js: alle App-Dateien als Precache, damit BANG komplett offline läuft.
 Aufruf aus dem Projektordner:  python3 tools/build_sw.py <version>   z. B. v48"""
 import os, re, sys, json, hashlib
 
@@ -40,7 +40,7 @@ def entries(rels, algo='md5'):
 
 assets = entries(app_files(), 'sha256')
 sw = f"""// Service Worker – erzeugt von tools/build_sw.py, nicht von Hand ändern.
-// Alle App-Dateien liegen vorab im Cache: CMBT läuft danach komplett ohne Internet.
+// Alle App-Dateien liegen vorab im Cache: BANG läuft danach komplett ohne Internet.
 // Jede Datei steht mit Inhalts-Hash in der Liste und liegt im Cache unter "pfad?h=<hash>".
 // Beim Update wird nur geholt, was sich geändert hat – Unverändertes wird aus dem alten Cache übernommen.
 // Geladen wird gedrosselt, bei 429/5xx mit Wartezeit erneut (GitHub Pages sperrt sonst kurz die IP).

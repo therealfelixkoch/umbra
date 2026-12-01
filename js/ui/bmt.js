@@ -122,7 +122,7 @@ export const bmtActions = {
       c.system('Nicht gespeichert', `<p>${esc(err.message)}</p>`, undefined, 'warn');
     }
   },
-  'bmt-delete': (c) => c.system('Woche löschen?', '<p>Der Plan dieser Woche wird gelöscht. Deine eingetragenen ARENA-Einheiten bleiben erhalten.</p>',
+  'bmt-delete': (c) => c.system('Woche löschen?', '<p>Der Plan dieser Woche wird gelöscht. Deine eingetragenen STRIKE-Einheiten bleiben erhalten.</p>',
     [['bmt-delete-yes', 'Löschen', 'danger'], ['close-modal', 'Abbrechen', 'primary']], 'warn'),
   'bmt-delete-yes': (c) => {
     const id = c.ui.bmtEdit?.id;
